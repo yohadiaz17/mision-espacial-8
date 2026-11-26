@@ -1,0 +1,230 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#101d40">
+<title>Misión Espacial 8</title>
+<style>
+*{box-sizing:border-box}
+body{
+margin:0;color:white;
+font-family:system-ui,-apple-system,sans-serif;
+background-color:#101d40;
+background-image:radial-gradient(circle,#fff9 1px,transparent 1px);
+background-size:43px 43px;
+}
+main{max-width:650px;margin:auto;padding:18px 16px 90px}
+header{text-align:center;padding:24px 0}
+h1{font-size:38px;line-height:1;margin:12px 0;color:#ffdb42}
+h2{color:#ffdb42;font-size:23px}
+.planet{font-size:58px}
+.panel{
+background:#1c3158;border:1px solid #405985;
+border-radius:20px;padding:16px;margin:12px 0;
+box-shadow:0 5px 15px #0003;
+}
+#photo{width:100%;border-radius:20px;display:none}
+button,input,textarea{font:inherit}
+button{
+border:0;border-radius:12px;padding:12px;
+background:#ffcf38;color:#102044;font-weight:bold;
+cursor:pointer;
+}
+nav{display:flex;gap:6px;position:sticky;top:0;
+background:#101d40;padding:10px 0;z-index:2}
+nav button{flex:1;background:#284775;color:white;font-size:13px}
+nav button.active{background:#ffcf38;color:#102044}
+.task{display:flex;align-items:center;gap:12px}
+.task input{width:25px;height:25px;accent-color:#39d8ad}
+.task.done{background:#164b4b}
+.task.done .description{text-decoration:line-through;opacity:.7}
+.time{color:#ffce43;font-size:13px;font-weight:bold}
+.description{font-weight:650}
+progress{width:100%;height:17px;accent-color:#38d8bd}
+textarea,input:not([type=checkbox]){
+width:100%;padding:12px;margin:6px 0;
+border-radius:10px;border:1px solid #536b91;
+background:#0e1e3e;color:white;font-size:16px
+}
+small{color:#a9c9f5}
+a{color:#7ce5ff}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="planet">🪐 🚀 🌟</div>
+<div>MISIÓN ESPACIAL</div>
+<h1 id="missionTitle">AVENTURA 8</h1>
+<p>Una aventura familiar fuera de este mundo</p>
+<img id="photo" alt="Nuestra tripulación">
+<div id="countdown"></div>
+</header>
+<div class="panel">
+<strong>🚀 Progreso de la misión</strong>
+<p id="progressText"></p>
+<progress id="progress" max="100" value="0"></progress>
+</div>
+<nav id="nav">
+<button onclick="show('sat',this)" class="active">Sábado</button>
+<button onclick="show('sun',this)">Domingo</button>
+<button onclick="show('food',this)">Comida</button>
+<button onclick="show('extra',this)">Extras</button>
+</nav>
+<section id="sat"></section>
+<section id="sun" class="hidden"></section>
+<section id="food" class="hidden"></section>
+<section id="extra" class="hidden">
+<h2>📝 Bitácora espacial</h2>
+<textarea id="notes" rows="5" placeholder="Notas de nuestra aventura"></textarea>
+<h2>💰 Gastos de la misión</h2>
+<input id="concept" placeholder="Concepto">
+<input id="amount" type="number" min="0" placeholder="Monto RD$">
+<button onclick="addExpense()">Agregar gasto</button>
+<div id="expenses"></div>
+<h2 id="total"></h2>
+<h2>⚙️ Personalizar misión</h2>
+<div class="panel">
+<label>Fotografía familiar</label>
+<input type="file" accept="image/*" onchange="loadPhoto(this)">
+<small>La fotografía se guarda únicamente en este navegador.</small>
+</div>
+<div class="panel">
+<label>Importar planificación privada</label>
+<textarea id="importData" rows="5" placeholder="Pega aquí los datos de tu misión"></textarea>
+<button onclick="importMission()">Cargar misión</button>
+</div>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let state={mission:null,checks:{},notes:"",expenses:[],photo:""};
+try{
+Object.assign(state,JSON.parse(localStorage.getItem("space8")||"{}"));
+}catch(e){}
+function save(){
+try{localStorage.setItem("space8",JSON.stringify(state))}
+catch(e){alert("No hay espacio suficiente para guardar los datos.")}
+}
+function el(tag,text,cls){
+const n=document.createElement(tag);
+if(text!==undefined)n.textContent=text;
+if(cls)n.className=cls;
+return n;
+}
+function show(id,btn){
+["sat","sun","food","extra"].forEach(k=>$(k).classList.toggle("hidden",k!==id));
+document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b===btn));
+}
+function task(parent,item,key){
+const row=el("div",undefined,"panel task");
+const check=el("input");check.type="checkbox";
+check.checked=!!state.checks[key];
+row.classList.toggle("done",check.checked);
+const info=el("div");
+info.append(el("div",item[0],"time"),el("div",item[1],"description"));
+check.onchange=()=>{
+state.checks[key]=check.checked;
+row.classList.toggle("done",check.checked);
+save();updateProgress();
+};
+row.append(check,info);parent.append(row);
+}
+function updateProgress(){
+const m=state.mission;
+const total=m?m.sat.length+m.sun.length:0;
+const done=m?["sat","sun"].reduce((s,k)=>s+m[k].filter((_,i)=>state.checks[k+i]).length,0):0;
+$("progress").value=total?done/total*100:0;
+$("progressText").textContent=done+" de "+total+" actividades completadas";
+}
+function render(){
+const m=state.mission;
+$("missionTitle").textContent=m?m.title:"AVENTURA 8";
+["sat","sun","food"].forEach(k=>$(k).replaceChildren());
+if(!m){
+$("sat").append(el("div","Ve a Extras para cargar tu planificación privada.","panel"));
+}else{
+["sat","sun"].forEach((k,j)=>{
+$(k).append(el("h2",j?"🎂 Misión cumpleaños":"🚀 Despegue de la misión"));
+m[k].forEach((t,i)=>task($(k),t,k+i));
+});
+$("food").append(el("h2","🍽️ Restaurantes por descubrir"));
+m.food.forEach((r,i)=>{
+const card=el("div",undefined,"panel");
+card.append(el("h3",r[0]),el("p",r[1]),el("p","🕒 "+r[2],"time"));
+task(card,["Visita", "Marcar como visitado"],"food"+i);
+const link=el("a","📍 Buscar en Google Maps");
+link.href="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(r[0]+" Santiago República Dominicana");
+link.target="_blank";link.rel="noopener";
+card.append(link);$("food").append(card);
+});
+$("food").append(el("h2","⭐ La vieja confiable"));
+m.familiar.forEach((r,i)=>task($("food"),["Restaurante conocido",r],"fav"+i));
+}
+$("notes").value=state.notes;
+if(state.photo){
+$("photo").src=state.photo;
+$("photo").style.display="block";
+}
+updateProgress();renderExpenses();countdown();
+}
+$("notes").oninput=e=>{state.notes=e.target.value;save()};
+function loadPhoto(input){
+if(!input.files[0])return;
+const reader=new FileReader();
+reader.onload=()=>{
+const img=new Image();
+img.onload=()=>{
+const c=document.createElement("canvas");
+const scale=Math.min(1,1000/img.width);
+c.width=img.width*scale;c.height=img.height*scale;
+c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+state.photo=c.toDataURL("image/jpeg",.8);
+save();render();
+};
+img.src=reader.result;
+};
+reader.readAsDataURL(input.files[0]);
+}
+function importMission(){
+try{
+const m=JSON.parse($("importData").value);
+if(typeof m.title!=="string"||!["sat","sun","food","familiar"].every(k=>Array.isArray(m[k])))throw Error();
+state.mission=m;state.checks={};save();render();
+alert("¡Misión cargada!");
+}catch(e){alert("Los datos no tienen el formato correcto.")}
+}
+function addExpense(){
+const name=$("concept").value.trim(),value=Number($("amount").value);
+if(!name||!(value>0))return;
+state.expenses.push({name,value});
+save();renderExpenses();
+$("concept").value="";$("amount").value="";
+}
+function renderExpenses(){
+$("expenses").replaceChildren();
+state.expenses.forEach((e,i)=>{
+const row=el("div",undefined,"panel");
+row.append(el("p",e.name+" · RD$ "+e.value.toFixed(2)));
+const b=el("button","Eliminar");
+b.onclick=()=>{state.expenses.splice(i,1);save();renderExpenses()};
+row.append(b);$("expenses").append(row);
+});
+$("total").textContent="Total: RD$ "+state.expenses.reduce((s,e)=>s+e.value,0).toFixed(2);
+}
+function countdown(){
+if(!state.mission?.birthday)return;
+const diff=new Date(state.mission.birthday)-Date.now();
+$("countdown").textContent=diff>0?
+"⏳ Faltan "+Math.floor(diff/86400000)+" días y "+Math.floor(diff/3600000%24)+" horas":
+"🎉 ¡La misión de cumpleaños ha llegado!";
+}
+setInterval(countdown,60000);
+render();
+</script>
+</body>
+</html>
