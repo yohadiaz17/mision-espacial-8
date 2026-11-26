@@ -3,228 +3,466 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#101d40">
+<meta name="apple-mobile-web-app-title" content="Misión 8">
+<meta name="theme-color" content="#101c42">
 <title>Misión Espacial 8</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
+:root{
+--navy:#101c42;
+--card:#20365e;
+--yellow:#ffcf38;
+--cyan:#54dcff;
+--green:#42dfaa;
+}
 body{
-margin:0;color:white;
+margin:0;
+color:white;
 font-family:system-ui,-apple-system,sans-serif;
-background-color:#101d40;
-background-image:radial-gradient(circle,#fff9 1px,transparent 1px);
-background-size:43px 43px;
+background:var(--navy);
+background-image:
+radial-gradient(circle at 10% 15%,#7446b044,transparent 35%),
+radial-gradient(circle at 90% 65%,#007fff33,transparent 40%),
+radial-gradient(circle,#ffffff99 1px,transparent 1px);
+background-size:auto,auto,43px 43px;
 }
-main{max-width:650px;margin:auto;padding:18px 16px 90px}
-header{text-align:center;padding:24px 0}
-h1{font-size:38px;line-height:1;margin:12px 0;color:#ffdb42}
-h2{color:#ffdb42;font-size:23px}
-.planet{font-size:58px}
+main{max-width:650px;margin:auto;padding:16px 16px 80px}
+header{text-align:center;position:relative;overflow:hidden;
+padding:25px 12px;border-radius:26px;
+background:linear-gradient(145deg,#152e65,#35216c,#104e87);
+border:1px solid #627bba;
+}
+h1{font-size:36px;line-height:1.05;color:var(--yellow);
+margin:10px 0;text-shadow:0 3px 0 #b75d19}
+h2{font-size:23px;color:var(--yellow)}
+h3{margin:0 0 8px}
+p{line-height:1.5}
+.planet{font-size:54px;letter-spacing:8px}
 .panel{
-background:#1c3158;border:1px solid #405985;
-border-radius:20px;padding:16px;margin:12px 0;
-box-shadow:0 5px 15px #0003;
+background:linear-gradient(145deg,#263d68,#192b50);
+border:1px solid #49628c;
+border-radius:20px;
+padding:16px;
+margin:12px 0;
+box-shadow:0 5px 14px #0003;
 }
-#photo{width:100%;border-radius:20px;display:none}
 button,input,textarea{font:inherit}
 button{
-border:0;border-radius:12px;padding:12px;
-background:#ffcf38;color:#102044;font-weight:bold;
-cursor:pointer;
+border:0;border-radius:12px;padding:12px 16px;
+background:var(--yellow);color:#142044;
+font-weight:750;cursor:pointer;
 }
-nav{display:flex;gap:6px;position:sticky;top:0;
-background:#101d40;padding:10px 0;z-index:2}
-nav button{flex:1;background:#284775;color:white;font-size:13px}
-nav button.active{background:#ffcf38;color:#102044}
+button:disabled{opacity:.5}
+input:not([type=checkbox]),textarea{
+width:100%;padding:13px;
+border-radius:12px;border:1px solid #637fa8;
+background:#111e3d;color:white;
+margin:6px 0;font-size:16px;
+}
+nav{
+display:flex;gap:5px;position:sticky;top:0;
+z-index:5;background:var(--navy);
+padding:12px 0;
+}
+nav button{
+flex:1;padding:12px 4px;
+font-size:13px;background:#29446f;color:white;
+}
+nav button.active{background:var(--yellow);color:#142044}
 .task{display:flex;align-items:center;gap:12px}
-.task input{width:25px;height:25px;accent-color:#39d8ad}
-.task.done{background:#164b4b}
-.task.done .description{text-decoration:line-through;opacity:.7}
-.time{color:#ffce43;font-size:13px;font-weight:bold}
-.description{font-weight:650}
-progress{width:100%;height:17px;accent-color:#38d8bd}
-textarea,input:not([type=checkbox]){
-width:100%;padding:12px;margin:6px 0;
-border-radius:10px;border:1px solid #536b91;
-background:#0e1e3e;color:white;font-size:16px
-}
-small{color:#a9c9f5}
-a{color:#7ce5ff}
-.hidden{display:none}
+.task.done{background:#174b47;border-color:#42cda4}
+.task.done .description{text-decoration:line-through;opacity:.75}
+.task input{width:27px;height:27px;accent-color:var(--green);flex-shrink:0}
+.emoji{font-size:31px;width:43px;text-align:center}
+.info{flex:1;min-width:0}
+.time{color:var(--yellow);font-weight:750;font-size:13px}
+.description{font-weight:650;line-height:1.4}
+progress{width:100%;height:20px;accent-color:var(--green)}
+small{color:#b3cef4}
+a{color:var(--cyan)}
+.hidden{display:none!important}
+#photo{width:100%;border-radius:18px;margin-top:12px}
+#status{font-size:12px;text-align:center;color:var(--cyan);padding:10px}
+#message{color:#ffb1a8;white-space:pre-wrap}
+.foodhead{display:flex;align-items:center;gap:12px}
+.foodhead .emoji{font-size:42px}
+.close{display:inline-block;color:#ffdc70;background:#493c35;
+padding:7px 12px;border-radius:20px;font-weight:bold;font-size:13px}
+.secondary{background:#304d79;color:white}
+.full{width:100%}
 </style>
 </head>
 <body>
 <main>
 <header>
 <div class="planet">🪐 🚀 🌟</div>
-<div>MISIÓN ESPACIAL</div>
-<h1 id="missionTitle">AVENTURA 8</h1>
+<div style="letter-spacing:3px;font-weight:bold">MISIÓN ESPACIAL</div>
+<h1 id="title">AVENTURA 8</h1>
 <p>Una aventura familiar fuera de este mundo</p>
-<img id="photo" alt="Nuestra tripulación">
+<img id="photo" class="hidden" alt="Nuestra tripulación">
 <div id="countdown"></div>
 </header>
+
+<section id="login" class="panel">
+<h2>👨‍🚀 Acceso de la tripulación</h2>
+<p>Inicia sesión con tu cuenta familiar.</p>
+<form id="loginForm">
+<input id="email" type="email" autocomplete="username"
+placeholder="Correo electrónico" required>
+<input id="password" type="password"
+autocomplete="current-password"
+placeholder="Contraseña" required>
+<button id="loginButton" class="full">Iniciar misión</button>
+</form>
+<p id="message"></p>
+</section>
+
+<div id="app" class="hidden">
+<div id="status">Conectando...</div>
 <div class="panel">
 <strong>🚀 Progreso de la misión</strong>
-<p id="progressText"></p>
+<h2 id="percentage">0%</h2>
 <progress id="progress" max="100" value="0"></progress>
+<p id="progressText"></p>
 </div>
-<nav id="nav">
-<button onclick="show('sat',this)" class="active">Sábado</button>
-<button onclick="show('sun',this)">Domingo</button>
-<button onclick="show('food',this)">Comida</button>
-<button onclick="show('extra',this)">Extras</button>
+<nav>
+<button class="active" data-tab="sat">Sábado</button>
+<button data-tab="sun">Domingo</button>
+<button data-tab="food">Comida</button>
+<button data-tab="extra">Extras</button>
 </nav>
 <section id="sat"></section>
 <section id="sun" class="hidden"></section>
 <section id="food" class="hidden"></section>
 <section id="extra" class="hidden">
 <h2>📝 Bitácora espacial</h2>
-<textarea id="notes" rows="5" placeholder="Notas de nuestra aventura"></textarea>
+<div class="panel">
+<textarea id="note" rows="3" placeholder="Agregar una nota familiar"></textarea>
+<button onclick="addNote()">Guardar nota</button>
+</div>
+<div id="notes"></div>
 <h2>💰 Gastos de la misión</h2>
+<div class="panel">
 <input id="concept" placeholder="Concepto">
-<input id="amount" type="number" min="0" placeholder="Monto RD$">
+<input id="amount" type="number" min="0" step="0.01"
+inputmode="decimal" placeholder="Monto RD$">
 <button onclick="addExpense()">Agregar gasto</button>
+</div>
 <div id="expenses"></div>
-<h2 id="total"></h2>
-<h2>⚙️ Personalizar misión</h2>
+<div class="panel"><h2 id="total">RD$ 0.00</h2></div>
+<h2>📸 Nuestra tripulación</h2>
 <div class="panel">
-<label>Fotografía familiar</label>
 <input type="file" accept="image/*" onchange="loadPhoto(this)">
-<small>La fotografía se guarda únicamente en este navegador.</small>
+<small>La fotografía se guarda localmente en este dispositivo.</small>
 </div>
-<div class="panel">
-<label>Importar planificación privada</label>
-<textarea id="importData" rows="5" placeholder="Pega aquí los datos de tu misión"></textarea>
-<button onclick="importMission()">Cargar misión</button>
-</div>
+<button class="secondary full" onclick="logout()">Cerrar sesión</button>
 </section>
+</div>
 </main>
+
 <script>
+const db=supabase.createClient(
+"https://htnwpcuqriounrfjoxdg.supabase.co",
+"sb_publishable_ZWMoF3Upl-Ca2WiHtPg4mg_X2S1mA89"
+);
 const $=id=>document.getElementById(id);
-let state={mission:null,checks:{},notes:"",expenses:[],photo:""};
-try{
-Object.assign(state,JSON.parse(localStorage.getItem("space8")||"{}"));
-}catch(e){}
-function save(){
-try{localStorage.setItem("space8",JSON.stringify(state))}
-catch(e){alert("No hay espacio suficiente para guardar los datos.")}
-}
+let mission=null,user=null,checks={},channel=null;
+let refreshTimer=null,busy=false;
+
 function el(tag,text,cls){
 const n=document.createElement(tag);
 if(text!==undefined)n.textContent=text;
 if(cls)n.className=cls;
 return n;
 }
-function show(id,btn){
-["sat","sun","food","extra"].forEach(k=>$(k).classList.toggle("hidden",k!==id));
-document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b===btn));
+function status(text){$("status").textContent=text}
+function error(e){
+status("⚠️ No se pudo sincronizar");
+alert(e.message||String(e));
 }
-function task(parent,item,key){
-const row=el("div",undefined,"panel task");
-const check=el("input");check.type="checkbox";
-check.checked=!!state.checks[key];
-row.classList.toggle("done",check.checked);
-const info=el("div");
-info.append(el("div",item[0],"time"),el("div",item[1],"description"));
-check.onchange=()=>{
-state.checks[key]=check.checked;
-row.classList.toggle("done",check.checked);
-save();updateProgress();
-};
-row.append(check,info);parent.append(row);
+function money(n){
+return Number(n).toLocaleString("en-US",{
+minimumFractionDigits:2,maximumFractionDigits:2});
 }
-function updateProgress(){
-const m=state.mission;
-const total=m?m.sat.length+m.sun.length:0;
-const done=m?["sat","sun"].reduce((s,k)=>s+m[k].filter((_,i)=>state.checks[k+i]).length,0):0;
-$("progress").value=total?done/total*100:0;
-$("progressText").textContent=done+" de "+total+" actividades completadas";
-}
-function render(){
-const m=state.mission;
-$("missionTitle").textContent=m?m.title:"AVENTURA 8";
-["sat","sun","food"].forEach(k=>$(k).replaceChildren());
-if(!m){
-$("sat").append(el("div","Ve a Extras para cargar tu planificación privada.","panel"));
-}else{
-["sat","sun"].forEach((k,j)=>{
-$(k).append(el("h2",j?"🎂 Misión cumpleaños":"🚀 Despegue de la misión"));
-m[k].forEach((t,i)=>task($(k),t,k+i));
+async function login(e){
+e.preventDefault();
+$("loginButton").disabled=true;
+$("message").textContent="";
+try{
+const {error}=await db.auth.signInWithPassword({
+email:$("email").value.trim(),
+password:$("password").value
 });
+if(error)throw error;
+$("password").value="";
+await start();
+}catch(e){$("message").textContent=e.message}
+finally{$("loginButton").disabled=false}
+}
+$("loginForm").onsubmit=login;
+
+async function start(){
+const {data}=await db.auth.getSession();
+if(!data.session)return;
+user=data.session.user;
+const member=await db.from("mission_members")
+.select("user_id").eq("user_id",user.id).maybeSingle();
+if(member.error||!member.data){
+await db.auth.signOut();
+$("message").textContent="Esta cuenta no tiene acceso a la misión.";
+return;
+}
+const result=await db.from("mission_config")
+.select("data").eq("id","main").single();
+if(result.error){
+$("message").textContent=result.error.message;
+return;
+}
+mission=result.data.data;
+$("login").classList.add("hidden");
+$("app").classList.remove("hidden");
+$("title").textContent=mission.title.replace("MISIÓN ESPACIAL ","");
+try{
+const photo=localStorage.getItem("mission-photo-"+user.id);
+if(photo){$("photo").src=photo;$("photo").classList.remove("hidden")}
+}catch(e){}
+await refresh();
+if(channel)await db.removeChannel(channel);
+channel=db.channel("family-mission");
+["mission_checks","mission_expenses","mission_notes"].forEach(table=>{
+channel.on("postgres_changes",{
+event:"*",schema:"public",table
+},()=>refresh());
+});
+channel.subscribe(s=>{
+if(s==="SUBSCRIBED")status("🟢 Sincronización activa");
+else status("🔄 Conexión en revisión");
+});
+clearInterval(refreshTimer);
+refreshTimer=setInterval(refresh,8000);
+countdown();
+}
+
+async function refresh(){
+if(!user||busy)return;
+busy=true;
+try{
+const results=await Promise.all([
+db.from("mission_checks").select("*"),
+db.from("mission_expenses").select("*").order("created_at"),
+db.from("mission_notes").select("*").order("created_at")
+]);
+for(const r of results)if(r.error)throw r.error;
+checks=Object.fromEntries(results[0].data.map(r=>[r.item_id,r.completed]));
+renderTasks();
+renderFood();
+renderExpenses(results[1].data);
+renderNotes(results[2].data);
+updateProgress();
+status("🟢 Datos sincronizados · "+new Date().toLocaleTimeString());
+}catch(e){status("⚠️ Sin conexión o error de sincronización")}
+finally{busy=false}
+}
+
+async function setCheck(key,value,input){
+input.disabled=true;
+try{
+const {error}=await db.from("mission_checks").upsert({
+item_id:key,completed:value,
+updated_at:new Date().toISOString(),updated_by:user.id
+});
+if(error)throw error;
+checks[key]=value;
+input.closest(".task").classList.toggle("done",value);
+updateProgress();
+status("🟢 Cambio guardado");
+}catch(e){input.checked=!!checks[key];error(e)}
+finally{input.disabled=false}
+}
+
+function task(time,name,emoji,key){
+const row=el("div",undefined,"panel task");
+row.classList.toggle("done",!!checks[key]);
+const info=el("div",undefined,"info");
+info.append(el("div",time,"time"),el("div",name,"description"));
+const check=el("input");check.type="checkbox";
+check.checked=!!checks[key];
+check.setAttribute("aria-label",name);
+check.onchange=()=>setCheck(key,check.checked,check);
+row.append(el("div",emoji,"emoji"),info,check);
+return row;
+}
+
+function renderTasks(){
+["sat","sun"].forEach(k=>{
+const section=$(k);
+section.replaceChildren();
+section.append(el("h2",k==="sat"?
+"🚀 Sábado 28 · Despegue":
+"🎂 Domingo 29 · Cumpleaños"));
+mission[k].forEach((r,i)=>{
+section.append(task(r[0],r[1],r[2],k+i));
+});
+});
+}
+
+function updateProgress(){
+let total=0,done=0;
+["sat","sun"].forEach(k=>{
+mission[k].forEach((_,i)=>{
+total++;
+if(checks[k+i])done++;
+});
+});
+const pct=Math.round(done/total*100);
+$("percentage").textContent=pct+"%";
+$("progress").value=pct;
+$("progressText").textContent=done+" de "+total+
+" actividades completadas";
+}
+
+function mapLink(name){
+const a=el("a","📍 Buscar en Google Maps");
+a.href="https://www.google.com/maps/search/?api=1&query="+
+encodeURIComponent(name+" Santiago de los Caballeros República Dominicana");
+a.target="_blank";a.rel="noopener";
+return a;
+}
+function renderFood(){
+$("food").replaceChildren();
 $("food").append(el("h2","🍽️ Restaurantes por descubrir"));
-m.food.forEach((r,i)=>{
+mission.food.forEach((r,i)=>{
 const card=el("div",undefined,"panel");
-card.append(el("h3",r[0]),el("p",r[1]),el("p","🕒 "+r[2],"time"));
-task(card,["Visita", "Marcar como visitado"],"food"+i);
-const link=el("a","📍 Buscar en Google Maps");
-link.href="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(r[0]+" Santiago República Dominicana");
-link.target="_blank";link.rel="noopener";
-card.append(link);$("food").append(card);
+const head=el("div",undefined,"foodhead");
+head.append(el("div",r[3],"emoji"),el("h3",r[0]));
+card.append(head,el("p",r[1]),
+el("span","🕒 Cierra: "+r[2],"close"),
+task("Exploración","Marcar como visitado","⭐","food"+i),
+mapLink(r[0]));
+$("food").append(card);
 });
 $("food").append(el("h2","⭐ La vieja confiable"));
-m.familiar.forEach((r,i)=>task($("food"),["Restaurante conocido",r],"fav"+i));
+mission.familiar.forEach((r,i)=>{
+const card=el("div",undefined,"panel");
+card.append(task("Restaurante conocido",r[0],r[1],"fav"+i),
+mapLink(r[0]));
+$("food").append(card);
+});
 }
-$("notes").value=state.notes;
-if(state.photo){
-$("photo").src=state.photo;
-$("photo").style.display="block";
+
+async function addExpense(){
+const concept=$("concept").value.trim();
+const amount=Number($("amount").value);
+if(!concept||!Number.isFinite(amount)||amount<=0)return;
+try{
+const {error}=await db.from("mission_expenses").insert({
+concept,amount,created_by:user.id
+});
+if(error)throw error;
+$("concept").value="";$("amount").value="";
+await refresh();
+}catch(e){error(e)}
 }
-updateProgress();renderExpenses();countdown();
+function renderExpenses(rows){
+$("expenses").replaceChildren();
+let total=0;
+rows.forEach(r=>{
+total+=Number(r.amount);
+const card=el("div",undefined,"panel");
+card.append(el("strong",r.concept),el("p","RD$ "+money(r.amount)));
+const b=el("button","Eliminar","secondary");
+b.onclick=async()=>{
+if(!confirm("¿Eliminar este gasto para ambos usuarios?"))return;
+const {error:e}=await db.from("mission_expenses").delete().eq("id",r.id);
+if(e)error(e);else await refresh();
+};
+card.append(b);$("expenses").append(card);
+});
+$("total").textContent="Total: RD$ "+money(total);
 }
-$("notes").oninput=e=>{state.notes=e.target.value;save()};
+
+async function addNote(){
+const content=$("note").value.trim();
+if(!content)return;
+const {error:e}=await db.from("mission_notes").insert({
+content,created_by:user.id
+});
+if(e){error(e);return}
+$("note").value="";
+await refresh();
+}
+function renderNotes(rows){
+$("notes").replaceChildren();
+rows.forEach(r=>{
+const card=el("div",undefined,"panel");
+card.append(el("p",r.content));
+const b=el("button","Eliminar","secondary");
+b.onclick=async()=>{
+if(!confirm("¿Eliminar esta nota compartida?"))return;
+const {error:e}=await db.from("mission_notes").delete().eq("id",r.id);
+if(e)error(e);else await refresh();
+};
+card.append(b);$("notes").append(card);
+});
+}
+
 function loadPhoto(input){
 if(!input.files[0])return;
 const reader=new FileReader();
 reader.onload=()=>{
 const img=new Image();
 img.onload=()=>{
-const c=document.createElement("canvas");
-const scale=Math.min(1,1000/img.width);
-c.width=img.width*scale;c.height=img.height*scale;
-c.getContext("2d").drawImage(img,0,0,c.width,c.height);
-state.photo=c.toDataURL("image/jpeg",.8);
-save();render();
+const canvas=document.createElement("canvas");
+const scale=Math.min(1,900/img.width);
+canvas.width=img.width*scale;
+canvas.height=img.height*scale;
+canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);
+const photo=canvas.toDataURL("image/jpeg",.8);
+try{
+localStorage.setItem("mission-photo-"+user.id,photo);
+$("photo").src=photo;
+$("photo").classList.remove("hidden");
+}catch(e){alert("No se pudo guardar la fotografía.")}
 };
 img.src=reader.result;
 };
 reader.readAsDataURL(input.files[0]);
 }
-function importMission(){
-try{
-const m=JSON.parse($("importData").value);
-if(typeof m.title!=="string"||!["sat","sun","food","familiar"].every(k=>Array.isArray(m[k])))throw Error();
-state.mission=m;state.checks={};save();render();
-alert("¡Misión cargada!");
-}catch(e){alert("Los datos no tienen el formato correcto.")}
-}
-function addExpense(){
-const name=$("concept").value.trim(),value=Number($("amount").value);
-if(!name||!(value>0))return;
-state.expenses.push({name,value});
-save();renderExpenses();
-$("concept").value="";$("amount").value="";
-}
-function renderExpenses(){
-$("expenses").replaceChildren();
-state.expenses.forEach((e,i)=>{
-const row=el("div",undefined,"panel");
-row.append(el("p",e.name+" · RD$ "+e.value.toFixed(2)));
-const b=el("button","Eliminar");
-b.onclick=()=>{state.expenses.splice(i,1);save();renderExpenses()};
-row.append(b);$("expenses").append(row);
-});
-$("total").textContent="Total: RD$ "+state.expenses.reduce((s,e)=>s+e.value,0).toFixed(2);
-}
+
 function countdown(){
-if(!state.mission?.birthday)return;
-const diff=new Date(state.mission.birthday)-Date.now();
-$("countdown").textContent=diff>0?
-"⏳ Faltan "+Math.floor(diff/86400000)+" días y "+Math.floor(diff/3600000%24)+" horas":
-"🎉 ¡La misión de cumpleaños ha llegado!";
+if(!mission)return;
+const d=new Date(mission.birthday)-Date.now();
+$("countdown").textContent=d>0?
+"⏳ Faltan "+Math.floor(d/86400000)+" días y "+
+Math.floor(d/3600000%24)+" horas":
+"🎉 ¡Llegó la misión de cumpleaños!";
 }
 setInterval(countdown,60000);
-render();
+
+document.querySelectorAll("nav button").forEach(b=>{
+b.onclick=()=>{
+["sat","sun","food","extra"].forEach(k=>
+$(k).classList.toggle("hidden",k!==b.dataset.tab));
+document.querySelectorAll("nav button").forEach(x=>
+x.classList.toggle("active",x===b));
+};
+});
+
+async function logout(){
+clearInterval(refreshTimer);
+if(channel)await db.removeChannel(channel);
+await db.auth.signOut();
+location.reload();
+}
+window.addEventListener("online",refresh);
+window.addEventListener("offline",()=>status("🔴 Sin conexión"));
+document.addEventListener("visibilitychange",()=>{
+if(!document.hidden)refresh();
+});
+start().catch(e=>{$("message").textContent=e.message});
 </script>
 </body>
 </html>
